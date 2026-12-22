@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>NASA 网站日志分析系统</title>
+<script src="https://cdn.staticfile.net/echarts/5.4.3/echarts.min.js"></script>
+<style>
+  body {
+    font-family: "Microsoft YaHei", sans-serif;
+    margin: 24px;
+    background: #f7f9fc;
+  }
+  h2 { margin-bottom: 16px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(420px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .chart { width: 100%; height: 340px; }
+  .rec {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+</style>
+</head>
+<body>
+<h2>NASA 网站日志分析系统 Dashboard</h2>
+
+<div class="grid">
+  <div class="card"><div id="hour" class="chart"></div></div>
+  <div class="card"><div id="ip" class="chart"></div></div>
+  <div class="card"><div id="url" class="chart"></div></div>
+  <div class="card"><div id="status" class="chart"></div></div>
+</div>
+
+<div class="rec">
+  <h3>推荐结果（Item-CF + 加权余弦）</h3>
+  <ul>
+    {% for r in recs %}
+    <li>{{ r }}</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<script>
+const hours  = {{ hours|tojson }};
+const topIp  = {{ top_ip|tojson }};
+const topUrl = {{ top_url|tojson }};
+const status = {{ status|tojson }};
+
+echarts.init(document.getElementById('hour')).setOption({
+  title: { text: '24小时网站访问高峰' },
+  tooltip: { trigger: 'axis' },
+  grid: { left: 50, right: 30, top: 50, bottom: 40 },
+  xAxis: { type: 'category', data: hours.map(x => x[0]) },
+  yAxis: { type: 'value' },
+  series: [{
+    type: 'line',
+    smooth: true,
+    areaStyle: { opacity: 0.15 },
+    data: hours.map(x => x[1])
+  }]
+});
+
+echarts.init(document.getElementById('ip')).setOption({
+  title: { text: 'IP访问量 Top10' },
+  tooltip: { trigger: 'axis' },
+  grid: { left: 120, right: 30, top: 50, bottom: 30 },
+  xAxis: { type: 'value' },
+  yAxis: {
+    type: 'category',
+    data: topIp.map(x => x[0]).reverse()
+  },
+  series: [{
+    type: 'bar',
+    data: topIp.map(x => x[1]).reverse(),
+    itemStyle: { color: '#5470c6' }
+  }]
+});
+
+echarts.init(document.getElementById('url')).setOption({
+  title: { text: '页面访问热度 Top10' },
+  tooltip: { trigger: 'axis' },
+  grid: { left: 180, right: 30, top: 50, bottom: 30 },
+  xAxis: { type: 'value' },
+  yAxis: {
+    type: 'category',
+    data: topUrl.map(x => x[0]).reverse()
+  },
+  series: [{
+    type: 'bar',
+    data: topUrl.map(x => x[1]).reverse(),
+    itemStyle: { color: '#91cc75' }
+  }]
+});
+
+echarts.init(document.getElementById('status')).setOption({
+  title: { text: 'HTTP状态码分布' },
+  tooltip: { trigger: 'item' },
+  legend: { bottom: 10 },
+  series: [{
+    type: 'pie',
+    radius: '58%',
+    center: ['50%', '52%'],
+    data: status.map(x => ({ name: x[0], value: x[1] }))
+  }]
+});
+</script>
+</body>
+</html>
